@@ -135,7 +135,7 @@ class BarrierLocationService : Service(), LocationListener {
             try {
                 val tm = getSystemService(Context.TELECOM_SERVICE) as android.telecom.TelecomManager
                 if (android.os.Build.VERSION.SDK_INT >= 23) {
-                    tm.placeCall(telUri, android.os.Bundle.EMPTY_BUNDLE)
+                    tm.placeCall(telUri, android.os.Bundle())
                     return
                 }
             } catch (e: Exception) {

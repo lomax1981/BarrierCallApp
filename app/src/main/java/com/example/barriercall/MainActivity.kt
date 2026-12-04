@@ -331,6 +331,9 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun StartupPermissions() {
+        val callPerm = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { _ -> }
         val hasLoc = rememberLauncherForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
         ) { granted ->
@@ -338,12 +341,11 @@ class MainActivity : ComponentActivity() {
                      granted.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false)
             if (ok) {
                 BarrierLocationService.start(this@MainActivity)
-                callPerm.launch(Manifest.permission.CALL_PHONE)
+                if (checkSelfPermission(Manifest.permission.CALL_PHONE)
+                        != PackageManager.PERMISSION_GRANTED)
+                    callPerm.launch(Manifest.permission.CALL_PHONE)
             }
         }
-        val callPerm = rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestPermission()
-        ) { _ -> }
         val notif = rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { _ -> hasLoc.launch(arrayOf(
