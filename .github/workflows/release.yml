@@ -1,0 +1,35 @@
+name: Release APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Create release and upload APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0"
+          gh release create "$TAG"             --repo "$GITHUB_REPOSITORY"             --title "BarrierCallApp v1.0"             --notes "Готовый APK для установки. Скачайте app-debug.apk и установите на телефон."             --latest || gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" app/build/outputs/apk/debug/*.apk --clobber
