@@ -30,6 +30,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0"
-          gh release create "$TAG"             --repo "$GITHUB_REPOSITORY"             --title "BarrierCallApp v1.0"             --notes "Готовый APK для установки. Скачайте app-debug.apk и установите на телефон."             --latest || gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" app/build/outputs/apk/debug/*.apk --clobber
+          TAG="v1.0-$(date +%Y%m%d%H%M%S)"
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "BarrierCallApp v1.0" \
+            --latest \
+            app/build/outputs/apk/debug/*.apk
